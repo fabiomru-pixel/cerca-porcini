@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Audit SEO Toscani</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Zilla+Slab:wght@600;700&family=Public+Sans:wght@400;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* VOICE: registro di bottega, sobrio, come un quaderno di lavoro del laboratorio
+   IDEA: una scheda d'ispezione — priorità rigate, timbro di stato per ogni voce
+   PICTURE: la tabella delle 5 priorità è il quadro principale, con pill di stato
+   COLOUR and TYPE: house style ledger-teal su pietra; Zilla Slab titoli, Public Sans testo
+   LAYOUT: verdetto in testa, tabella, poi blocchi da copiare, appendice in fondo */
+:root{color-scheme:light dark;
+--ink:light-dark(#17211F,#EDEAE2);--paper:light-dark(#F4F3EE,#14201C);--raised:light-dark(#FFFFFF,#1B2A25);
+--line:light-dark(#DEDCD1,#2C3A34);--accent:light-dark(#0B6B5C,#4FBFA5);--accent-soft:light-dark(#E4EFEC,#1E332C);
+--good:light-dark(#2E7D4F,#6FCB94);--good-soft:light-dark(#E4F0E8,#1D3226);
+--warn:light-dark(#9A6416,#E0A559);--warn-soft:light-dark(#F6EBDA,#362A16);
+--crit:light-dark(#B3392C,#E37B6B);--crit-soft:light-dark(#FBEAE7,#3A211C);
+--muted:light-dark(#5A6460,#A8B0AA)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 'Public Sans',-apple-system,sans-serif;overflow-x:clip}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px);max-width:1240px;margin:0 auto}
+h1,h2,h3{font-family:'Zilla Slab',Georgia,serif;line-height:1.1;text-wrap:balance;margin:0 0 .4em}
+h1{font-size:clamp(30px,4.5vw,46px)}h2{font-size:clamp(24px,3vw,32px);margin-top:.2em}h3{font-size:20px}
+p{max-width:70ch}.muted{color:var(--muted);font-size:14px}
+.meta{color:var(--muted);font-size:14px;margin-bottom:18px}
+.verdict{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:18px 20px;max-width:880px;font-size:17px}
+nav.scroll{display:flex;gap:8px;overflow-x:auto;padding:10px max(5vw,16px);border-block:1px solid var(--line);background:var(--raised)}
+nav.scroll a{flex:none;color:var(--accent);text-decoration:none;font-weight:600;font-size:14px;padding:10px 12px;border-radius:6px}
+nav.scroll a:hover,nav.scroll a:focus-visible{background:var(--accent-soft);outline:none}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+table{width:100%;border-collapse:collapse;background:var(--raised);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+th,td{text-align:left;padding:12px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+tr:last-child td{border-bottom:0}
+td.n{font-family:'Zilla Slab',serif;font-size:22px;font-weight:700;color:var(--accent);width:2.2em}
+.pill{display:inline-block;font-size:12px;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap}
+.crit{background:var(--crit-soft);color:var(--crit)}.warn{background:var(--warn-soft);color:var(--warn)}.good{background:var(--good-soft);color:var(--good)}
+.tag{font-size:13px;color:var(--muted);white-space:nowrap}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:16px}
+.card{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.card ul{margin:.3em 0 0;padding-left:1.1em}.card li{margin:.25em 0}
+.copy{background:var(--raised);border:1px solid var(--line);border-radius:10px;margin:14px 0 24px;overflow:hidden}
+.copy header{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.copy header b{font-size:15px}
+.copy pre{margin:0;padding:14px;font:13px/1.5 'IBM Plex Mono',Consolas,monospace;white-space:pre;overflow-x:auto;max-height:420px}
+button{font:600 14px 'Public Sans',sans-serif;min-height:40px;padding:0 16px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--raised);cursor:pointer}
+button:focus-visible{outline:3px solid var(--accent-soft);outline-offset:2px}
+button.done{background:var(--good);border-color:var(--good)}
+.note{border-left:3px solid var(--warn);background:var(--warn-soft);padding:10px 14px;border-radius:0 8px 8px 0;max-width:880px;margin:12px 0}
+code{font-family:'IBM Plex Mono',monospace;font-size:.9em;background:var(--accent-soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+details{background:var(--raised);border:1px solid var(--line);border-radius:10px;padding:12px 16px;margin:10px 0}
+summary{cursor:pointer;font-weight:600}
+pre,.scroll{overflow-x:auto}html{scroll-padding-top:72px}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:7.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7em;margin-inline-start:-7em;color:var(--muted);font-size:13px}.stack td:empty{display:none}td.n{width:auto}}
+@media(prefers-reduced-motion:no-preference){button{transition:background .2s}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="band">
+<h1>Le schede prodotto sono solide: ora il negozio deve farsi trovare anche come bottega a Quarrata</h1>
+<div class="meta">Toscani Store · www.toscani.store · audit del 4 dicembre 2026 · letto tramite connettore WordPress: homepage, 5 pagine, 2 schede prodotto, 37 categorie, catalogo di oltre 300 prodotti, 39 plugin, dati di velocità reali (Chrome UX Report, 28 giorni)</div>
+<div class="verdict">Titoli, meta description, testo alternativo delle immagini e schema <b>Product + FAQ</b> sulle schede sono fatti bene. I punti deboli sono altrove: i dati strutturati descrivono Toscani come un'azienda generica e non come un negozio con indirizzo e orari, i tempi di caricamento su mobile sono lenti (LCP 4,3 s), non so ancora se Cloudflare blocca i crawler AI e il sito non ha contenuti-guida oltre alle schede.</div>
+</div>
+
+<nav class="scroll" aria-label="Sezioni">
+<a href="#priorita">Le 5 priorità</a><a href="#rapide">Correzioni rapide</a><a href="#test">Test assistenti</a><a href="#robots">robots.txt</a><a href="#schema">Schema negozio</a><a href="#llms">llms.txt</a><a href="#testi">Titoli e testi</a><a href="#guide">Guide da scrivere</a><a href="#ok">Cosa va bene</a>
+</nav>
+
+<section class="band" id="priorita">
+<h2>Le 5 cose da sistemare, in ordine</h2>
+<table class="stack">
+<thead><tr><th>#</th><th>Problema</th><th>Stato</th><th>Impatto · sforzo</th><th>Cosa fare</th></tr></thead>
+<tbody>
+<tr><td class="n">1</td><td><b>Accesso dei crawler AI non verificato.</b> Il plugin Cloudflare è attivo, e Cloudflare offre un'opzione "Blocca bot AI" e un robots.txt gestito che possono escludere ClaudeBot, GPTBot e PerplexityBot. Da questa sessione non ho potuto leggere robots.txt (la rete blocca il dominio). In una ricerca di prova, "Toscani Store Quarrata" non ha restituito il sito: è un indizio, non una prova.</td><td><span class="pill warn">da verificare</span></td><td class="tag">Alto · 10 minuti</td><td>Apri <code>toscani.store/robots.txt</code> e, nel pannello Cloudflare, <i>Security → Bots</i> e <i>AI Crawl Control</i>. Se trovi bot AI bloccati, sbloccali. Il file consigliato è più sotto.</td></tr>
+<tr><td class="n">2</td><td><b>Lo schema dice "Organization", non "negozio".</b> Hai negozio fisico, orari, toeletta self e un profilo Google con 598 recensioni a 5,0, ma nessuno di questi dati è in forma strutturata nel sito.</td><td><span class="pill crit">critico</span></td><td class="tag">Alto · 20 minuti</td><td>Incolla lo snippet <a href="#schema">Schema negozio</a> in Code Snippets: estende lo schema di Yoast con indirizzo, orari, P.IVA e telefono.</td></tr>
+<tr><td class="n">3</td><td><b>Caricamento lento per i visitatori reali.</b> LCP al 75° percentile: <b>4.345 ms</b> (buono sotto 2.500). INP 104 ms e CLS 0,02 sono buoni.</td><td><span class="pill crit">critico</span></td><td class="tag">Alto · medio</td><td>Il primo elemento della homepage è il banner della box di Natale: precaricalo, escludilo dal lazy-load in Perfmatters e verifica che WP Fastest Cache e Perfmatters non facciano lo stesso lavoro due volte.</td></tr>
+<tr><td class="n">4</td><td><b>Nessun contenuto che risponde alle domande.</b> Il blog contiene solo "Hello world!" del 2019. Chi cerca "come montare rivetti a doppia testa" o "come misurare il collo del cane" trova marketplace, non te.</td><td><span class="pill warn">migliorabile</span></td><td class="tag">Alto · grande</td><td>Cinque guide, elencate in <a href="#guide">Guide da scrivere</a>. Il contenuto sulla misura del collo esiste già nelle schede: va portato in una pagina sua.</td></tr>
+<tr><td class="n">5</td><td><b>Manca llms.txt.</b> Yoast SEO ha la funzione integrata, oggi spenta o non verificabile.</td><td><span class="pill warn">migliorabile</span></td><td class="tag">Medio · 5 minuti</td><td>Attiva llms.txt in Yoast (Impostazioni → Funzionalità del sito), oppure carica il file scritto sotto, che contiene i fatti di bottega.</td></tr>
+</tbody></table>
+</section>
+
+<section class="band" id="rapide">
+<h2>Correzioni rapide, meno di un'ora in tutto</h2>
+<table class="stack">
+<thead><tr><th>Dove</th><th>Problema</th><th>Stato</th><th>Correzione</th></tr></thead>
+<tbody>
+<tr><td>Homepage</td><td>Il link WhatsApp punta a <code>wa.me/3459133993</code>: manca il prefisso 39 e il link non apre la tua chat.</td><td><span class="pill crit">rotto</span></td><td>Sostituiscilo con <code>https://wa.me/393459133993</code>, come in Contatti.</td></tr>
+<tr><td>/2019/08/14/hello-world/</td><td>Articolo di prova del 2019, pubblicato e indicizzabile.</td><td><span class="pill warn">da pulire</span></td><td>Spostalo nel cestino.</td></tr>
+<tr><td>Impostazioni → Lettura</td><td>La "pagina articoli" è /negozio/, la stessa pagina usata da WooCommerce come Shop.</td><td><span class="pill warn">conflitto</span></td><td>Imposta "Pagina articoli" su nessuna, oppure su una nuova pagina /guide/ quando nasceranno le guide.</td></tr>
+<tr><td>/elenco/</td><td>Pagina del 2020 senza meta description.</td><td><span class="pill warn">da pulire</span></td><td>Se non è linkata da nessuna parte, mettila in bozza e reindirizzala a /negozio/.</td></tr>
+<tr><td>/negozio/</td><td>L'H1 è "Archivi: Shop".</td><td><span class="pill warn">migliorabile</span></td><td>Nel template Elementor "archivio prodotti" disattiva il prefisso nel widget titolo, oppure scrivi un titolo fisso.</td></tr>
+<tr><td>/negozio/</td><td>Lo Shop mostra "Protetto: Kit allevatore", un prodotto riservato.</td><td><span class="pill warn">da pulire</span></td><td>Imposta la visibilità del catalogo su "Nascosto" per i prodotti Allevatori.</td></tr>
+<tr><td>Categorie</td><td>Esistono due categorie "Giochi per cani"; quella con slug <code>giochi_per_cani</code> è vuota.</td><td><span class="pill warn">da pulire</span></td><td>Eliminala.</td></tr>
+<tr><td>Homepage</td><td>Il primo titolo della pagina è un H2 ("La box di Natale…") che viene prima dell'H1, e ogni nome prodotto nelle griglie è un H2.</td><td><span class="pill warn">minore</span></td><td>Nelle griglie usa un paragrafo in grassetto al posto dell'H2; tieni l'H1 come primo titolo.</td></tr>
+<tr><td>Impostazioni</td><td>La lingua del feed RSS è "en".</td><td><span class="pill warn">minore</span></td><td>Si sistema da sola rimuovendo il blog vuoto; altrimenti impostala su "it".</td></tr>
+</tbody></table>
+</section>
+
+<section class="band" id="test">
+<h2>Cosa vede chi cerca, oggi</h2>
+<p>Ho fatto tre ricerche come le farebbe un cliente, il 4 dicembre 2026, con uno strumento di ricerca che usa un indice statunitense. I risultati cambiano da una prova all'altra e non sono una classifica: servono a vedere la direzione se ripetuti ogni mese.</p>
+<div class="cards">
+<div class="card"><h3>"collari waterproof su misura per cani con nome inciso"</h3><p>Toscani non compare. Fonti citate: Etsy, Chewy, dogIDs, Walmart, eBay.de e un blog di PrintKK.</p></div>
+<div class="card"><h3>"rivetti a doppia testa e anelli a D per fare collari per cani fai da te"</h3><p>Toscani non compare. Quasi solo schede ManoMano ed eBay. Nessuna guida affidabile trovata: è lo spazio che una tua guida può occupare.</p></div>
+<div class="card"><h3>"Toscani Store Quarrata collari cani"</h3><p>Il sito non compare nemmeno per nome. Decathlon, Dr. Max, PetSafe e altri cataloghi generici. Questo è il risultato che rende urgente la priorità 1.</p></div>
+</div>
+<p class="muted">Ripeti le stesse tre domande su Google e su un assistente AI dal tuo telefono: un indice italiano può dare risultati diversi.</p>
+</section>
+
+<section class="band" id="robots">
+<h2>robots.txt consigliato</h2>
+<div class="note">Prima confrontalo con il file attuale. Se Cloudflare gestisce il robots.txt per te, cambia l'impostazione nel pannello Cloudflare invece di caricare il file. L'indirizzo della sitemap è quello standard di Yoast: verifica che <code>/sitemap_index.xml</code> si apra.</div>
+<div class="copy"><header><b>robots.txt</b><button data-c="c-robots">Copia</button></header><pre id="c-robots">User-agent: *
+Disallow: /wp-admin/
+Allow: /wp-admin/admin-ajax.php
+Disallow: /carrello/
+Disallow: /checkout/
+Disallow: /mio-account/
+Disallow: /*?add-to-cart=
+Disallow: /*?orderby=
+Disallow: /*?filter_
+
+# Crawler degli assistenti AI: accesso consentito ai contenuti pubblici
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+Sitemap: https://www.toscani.store/sitemap_index.xml</pre></div>
+<p class="muted">Nota: i blocchi dedicati ai bot AI con "Allow: /" sostituiscono le regole generali per quei bot. Se vuoi tenerli fuori da carrello e checkout, copia sotto ciascuno le righe Disallow del primo blocco.</p>
+</section>
+
+<section class="band" id="schema">
+<h2>Schema del negozio (PetStore)</h2>
+<p>Usa solo dati già pubblicati nella tua pagina Contatti e in Chi siamo. Non aggiunge stelle o recensioni: Google non le accetta come markup inserito dal negozio stesso, e le 598 recensioni restano sul tuo profilo Google, dove contano. Incollalo in <b>Snippet → Aggiungi nuovo</b>, tipo PHP, "Esegui ovunque".</p>
+<div class="copy"><header><b>Code Snippets — estende lo schema Yoast</b><button data-c="c-schema">Copia</button></header><pre id="c-schema">add_filter( 'wpseo_schema_organization', function ( $data ) {
+    $data['@type']     = array( 'Organization', 'PetStore' );
+    $data['legalName'] = 'Toscani di Fabio Mereu';
+    $data['vatID']     = 'IT02016630473';
+    $data['telephone'] = '+39 345 913 3993';
+    $data['email']     = 'info@toscani.store';
+    $data['foundingDate'] = '2020';
+    $data['founder']   = array( '@type' => 'Person', 'name' => 'Fabio Mereu' );
+    $data['address']   = array(
+        '@type'           => 'PostalAddress',
+        'streetAddress'   => 'Via Alcide De Gasperi 2A',
+        'postalCode'      => '51039',
+        'addressLocality' => 'Quarrata',
+        'addressRegion'   => 'PT',
+        'addressCountry'  => 'IT',
+    );
+    $data['openingHoursSpecification'] = array(
+        array(
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday' ),
+            'opens'     => '09:30',
+            'closes'    => '12:30',
+        ),
+        array(
+            '@type'     => 'OpeningHoursSpecification',
+            'dayOfWeek' => array( 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday' ),
+            'opens'     => '15:30',
+            'closes'    => '19:00',
+        ),
+    );
+    $data['areaServed'] = 'IT';
+    return $data;
+} );</pre></div>
+<p class="muted">Dopo averlo attivato, prova la homepage su search.google.com/test/rich-results. Aggiungi i link a Instagram e Facebook in Yoast → Impostazioni → Rappresentazione del sito → Profili social: finiscono nel campo sameAs dello stesso schema.</p>
+<div class="note">Indirizzo: il profilo Google dice "Via de Gasperi, 2A", il sito "via Alcide De Gasperi 2A"; il nome è "Toscani Store di Fabio Mereu" su Google e "Toscani di Fabio Mereu" in Contatti. Scegli una forma sola e usala ovunque, Google Business compreso.</div>
+</section>
+
+<section class="band" id="llms">
+<h2>llms.txt</h2>
+<p>È una convenzione giovane, non uno standard obbligatorio: costa pochi minuti. Ogni riga è un fatto che un assistente potrebbe ripetere a un cliente, quindi rileggilo prima di pubblicarlo. Se attivi la funzione di Yoast, il file viene generato in automatico e non serve caricare questo.</p>
+<div class="copy"><header><b>llms.txt</b><button data-c="c-llms">Copia</button></header><pre id="c-llms"># Toscani Store
+
+> Laboratorio artigiano a Quarrata (PT) che realizza a mano collari,
+> guinzagli, pettorine e longhine su misura per cani, in fettuccia
+> waterproof e in cuoio. Vende anche componenti e strumenti per chi
+> crea in proprio articoli per cani. Attivo dal 2020, fondato da Fabio Mereu.
+
+## Cosa realizzo su misura
+- Collari waterproof e in cuoio, anche con nome e telefono incisi
+- Guinzagli fissi, regolabili, da addestramento e retriever
+- Pettorine, longhine, completi collare e guinzaglio
+- Articoli di riconoscimento e kit per allevatori
+
+## Componenti e strumenti per il fai da te
+- Anelli tondi e anelli a D, moschettoni, chiusure, scorrevoli
+- Rivetti a doppia testa, rivetti con strass, borchie
+- Fettucce waterproof, paracord 550 type 3, strisce di cuoio
+- Fustelle, smussa bordi e strumenti per cuoio e fettuccia
+
+## Negozio
+Via Alcide De Gasperi 2A, 51039 Quarrata (PT), Italia.
+Orari: dal lunedì al venerdì, 9:30-12:30 e 15:30-19:00.
+Toeletta self con 2 postazioni, per i clienti, tutti i giorni 9:00-21:00
+con tessera magnetica richiesta in negozio.
+
+## Spedizioni
+Gli articoli sono quasi tutti su misura: tempi da 1 a 9 giorni lavorativi.
+
+## Contatti
+Telefono e WhatsApp: +39 345 913 3993
+Email: info@toscani.store
+Toscani di Fabio Mereu, P. IVA 02016630473
+
+## Pagine principali
+- Shop: https://www.toscani.store/negozio/
+- Collezioni su misura: https://www.toscani.store/categoria-prodotto/collezioni/
+- Componenti fai da te: https://www.toscani.store/categoria-prodotto/componenti/
+- Strumenti: https://www.toscani.store/categoria-prodotto/componenti/strumenti/
+- Chi siamo: https://www.toscani.store/chi-siamo/
+- Contatti: https://www.toscani.store/contatti/
+- Resi: https://www.toscani.store/resi/</pre></div>
+</section>
+
+<section class="band" id="testi">
+<h2>Titoli e descrizioni da riscrivere</h2>
+<p>Le schede prodotto non hanno bisogno di interventi. Queste pagine sì: si cambiano nel box Yoast in fondo a ogni pagina o categoria.</p>
+<div class="copy"><header><b>Titoli SEO (sotto i 60 caratteri)</b><button data-c="c-titoli">Copia</button></header><pre id="c-titoli">/negozio/
+Articoli su misura per cani e minuteria fai da te | Toscani
+
+/contatti/
+Contatti e orari del negozio a Quarrata | Toscani Store
+
+/chi-siamo/
+Chi siamo: il laboratorio di Fabio a Quarrata | Toscani</pre></div>
+<div class="copy"><header><b>Descrizioni di categoria oggi generiche</b><button data-c="c-cat">Copia</button></header><pre id="c-cat">Expo
+Guinzagli e collari per le esposizioni cinofile, come il retriever Ring Expo in paracord per handler, realizzati a mano nel mio laboratorio a Quarrata.
+
+Gadget
+Gadget per chi ama i cani: portachiavi in ecopelle, cappellini ricamati DOG MOM e DOG DAD, addobbi a forma di cagnolino.
+
+Vet Bed
+Vet Bed, tappeti soffici con fondo antiscivolo per cani e gatti, in tinta unita e in fantasia.
+
+Giochi per cani
+Giochi per cani in mop, salamotti per il tira e molla e riportelli galleggianti, scelti da me a Quarrata.</pre></div>
+<p class="muted">"Edizioni speciali" ha la stessa descrizione generica ma non so cosa contiene oltre alla box di Natale: dimmelo e la scrivo.</p>
+</section>
+
+<section class="band" id="guide">
+<h2>Guide da scrivere</h2>
+<p>Ognuna risponde a una domanda che oggi porta su marketplace o su siti esteri, e linka le categorie del tuo catalogo.</p>
+<div class="cards">
+<div class="card"><h3>Come prendere la misura del collo del cane</h3><p>Il testo esiste già nelle schede dei collari. Una pagina dedicata si può linkare da tutte le schede e dai messaggi WhatsApp.</p></div>
+<div class="card"><h3>Come montare i rivetti a doppia testa</h3><p>Per chi compra minuteria: quale lunghezza per quale spessore, attrezzi, errori comuni. Collega rivetti, strumenti e fettucce.</p></div>
+<div class="card"><h3>Waterproof o cuoio: quale scegliere</h3><p>Mare, acqua salata, pulizia, durata, peso. È la domanda che decide l'acquisto tra le due collezioni.</p></div>
+<div class="card"><h3>Che anelli e moschettoni usare per fettuccia da 20 mm</h3><p>Tabella misure tra fettuccia, anelli a D, anelli tondi e moschettoni del catalogo.</p></div>
+<div class="card"><h3>Collare martingala: a cosa serve e per quali cani</h3><p>Levrieri e cani che sfilano il collare, con link ai tuoi modelli in cuoio, catena e waterproof.</p></div>
+</div>
+</section>
+
+<section class="band" id="ok">
+<h2>Cosa va già bene</h2>
+<div class="cards">
+<div class="card"><h3><span class="pill good">ok</span> Schede prodotto</h3><ul><li>Titoli descrittivi con materiale, misura e uso</li><li>Meta description scritte a mano, sotto i 160 caratteri</li><li>Schema Product e FAQPage presenti</li><li>Testi lunghi e utili: 1.350-2.250 parole, con scheda tecnica e FAQ</li></ul></div>
+<div class="card"><h3><span class="pill good">ok</span> Struttura tecnica</h3><ul><li>Tutte le pagine controllate: index, follow, canonical corretto</li><li>Zero immagini senza alt nelle pagine controllate</li><li>Open Graph completo con immagini WebP</li><li>37 categorie con URL gerarchici chiari</li></ul></div>
+<div class="card"><h3><span class="pill good">ok</span> Presenza fuori dal sito</h3><ul><li>Profilo Google Business collegato, 598 recensioni, media 5,0</li><li>Widget recensioni Google in homepage e nelle schede</li><li>Contatti e P.IVA chiari in una pagina sola</li></ul></div>
+</div>
+<details><summary>Cosa non ho potuto controllare</summary><p>robots.txt, sitemap, llms.txt e il blocco bot di Cloudflare: la rete di questa sessione non raggiunge toscani.store e il connettore WordPress legge solo pagine HTML. Il test di velocità di laboratorio (Lighthouse) non è disponibile per i siti WordPress self-hosted collegati via Jetpack; i dati di velocità riportati sono quelli dei visitatori reali. Ho letto 2 schede prodotto su oltre 300: il controllo completo del catalogo è un passaggio separato.</p></details>
+<p class="muted">Prossimo controllo: <b>4 gennaio 2027</b>. Ricerca e assistenti si muovono lentamente; prima di 30 giorni le modifiche di solito non si vedono.</p>
+</section>
+
+<script>{
+document.querySelectorAll('button[data-c]').forEach(b=>{
+  b.addEventListener('click',async()=>{
+    const t=document.getElementById(b.dataset.c).textContent;
+    try{await navigator.clipboard.writeText(t);b.textContent='Copiato';b.classList.add('done')}
+    catch(e){const r=document.createRange();r.selectNodeContents(document.getElementById(b.dataset.c));const s=getSelection();s.removeAllRanges();s.addRange(r);b.textContent='Selezionato: premi Ctrl+C'}
+    setTimeout(()=>{b.textContent='Copia';b.classList.remove('done')},2500);
+  });
+});
+}</script>
+</body>
+</html>
